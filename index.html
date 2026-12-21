@@ -156,7 +156,9 @@ nav.tabs button.on{color:var(--primary)}
 .hero .mini{position:absolute;right:-22px;top:-26px;width:104px;opacity:.9;pointer-events:none}
 .brandrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-right:110px}
 .status{font-size:.72rem;white-space:nowrap}
-.ver{font-size:.7rem;font-weight:800;color:var(--ink-2);align-self:flex-start;margin:10px 0 0 -6px}
+.ver{font-size:.7rem;font-weight:800;color:var(--ink-2);align-self:flex-start;margin:10px 0 0 -6px;background:none;border:0;padding:2px 4px;border-radius:6px;font-family:inherit}
+.ver.upd{background:#F08A3E;color:#fff;animation:verPulse 1.6s ease-in-out infinite}
+@keyframes verPulse{50%{box-shadow:0 0 0 6px rgba(240,138,62,0)}0%,100%{box-shadow:0 0 0 0 rgba(240,138,62,.5)}}
 .hero>*:not(.mini){position:relative}
 .hero .big{color:var(--ink)}
 .list,.card{border-radius:22px;box-shadow:var(--shadow)}
@@ -434,7 +436,7 @@ nav.tabs button.main.on .circ{animation:circPop .5s cubic-bezier(.3,1.7,.5,1)}
 </g><g class="sk-s"><use href="#hibS" x="30" y="50" width="120" height="120" transform="rotate(-15 90 110)" style="color:#F1F0EC"/></g></svg>
 <svg class="flora ml" viewBox="0 0 100 100" aria-hidden="true"><use href="#hib" x="5" y="5" width="90" height="90"/></svg>
 <div class="wrap">
-  <div class="brandrow"><div class="brand">I conti di Nana</div><span class="ver">v2.1</span><span class="status" id="status">Caricamento…</span><button class="installbtn hidden" id="installBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installa</button><button class="gearbtn" id="gearBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+  <div class="brandrow"><div class="brand">I conti di Nana</div><button class="ver" id="verBtn" title="Verifica aggiornamenti">v2.2.0</button><span class="status" id="status">Caricamento…</span><button class="installbtn hidden" id="installBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installa</button><button class="gearbtn" id="gearBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
   <header class="top">
     <div class="monthnav">
       <button class="iconbtn" id="prevM" aria-label="Mese precedente">‹</button>
@@ -566,7 +568,7 @@ nav.tabs button.main.on .circ{animation:circPop .5s cubic-bezier(.3,1.7,.5,1)}
     <div class="card" id="catInSet"></div>
     <h2>Disposizione</h2>
     <div class="card"><p class="muted" style="margin-top:0">Tieni premuto un riquadro finché non si solleva, poi trascinalo dove preferisci. Vale per Conticini, Mese, Grafici, la scheda dei progetti e l'ordine dei progetti.</p><button class="btn ghost small" id="resetLayout">Ripristina disposizione originale</button></div>
-    <div id="installCard" class="hidden"><h2>Installazione</h2><div class="card"><p class="muted" style="margin-top:0">Installa l'app sul telefono: si apre dalla sua icona, a schermo intero.</p><button class="btn" id="installBtn2">Installa app</button></div></div>
+    <div id="installCard" class="hidden"><h2>Installazione</h2><div class="card"><p class="muted" style="margin-top:0">Installa l'app sul telefono: si apre dalla sua icona, a schermo intero.</p><button class="btn" id="installBtn2">Installa app</button> <a class="btn ghost" href="i-conti-di-nana.apk" download style="display:inline-block;text-decoration:none;margin-top:8px">Scarica l'app Android (APK)</a></div></div>
     <h2>Backup</h2>
     <div class="card">
       <p class="muted" style="margin-top:0">Esporta tutti i dati per tenerne una copia, o in CSV per aprirli con Excel.</p>
@@ -1286,6 +1288,7 @@ document.addEventListener("keydown", e=>{ if (e.key==="Escape") closeSheet(); })
 
 /* ---------- Esportazione ---------- */
 async function offerFile(filename, text, mime){
+  if (window.AndroidApp){ try{ AndroidApp.saveFile(filename, text, mime); }catch(e){ toast("Esportazione non riuscita"); } return; }
   try{
     const dl = window.claude?.use ? await window.claude.use("downloads") : null;
     if (dl){ await dl.save({filename, data:new Blob([text],{type:mime})}); return; }
@@ -1374,7 +1377,7 @@ $$("nav.tabs button").forEach(b=>b.onclick=()=>{ if (b.dataset.v!==S.view) goVie
 /* installazione */
 let deferredPrompt=null;
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-function refreshInstall(){ const show=!isStandalone(); $("#installBtn").classList.toggle("hidden",!show); $("#installCard").classList.toggle("hidden",!show); }
+function refreshInstall(){ const show=!isStandalone() && !window.AndroidApp; $("#installBtn").classList.toggle("hidden",!show); $("#installCard").classList.toggle("hidden",!show); }
 window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredPrompt=e; refreshInstall(); });
 window.addEventListener("appinstalled",()=>{ deferredPrompt=null; refreshInstall(); petalRain(); toast("App installata"); });
 async function doInstall(){
@@ -1519,6 +1522,14 @@ makeSortable($("#pGrid"), ".ptile[data-pj]", t=>t.dataset.pj, ids=>{ const m=Obj
 const DEFAULT_ORDER={bConticini:["disponibilita","spese","investimenti","totali"],bMese:["riepilogo","movimenti"],bGrafici:["categorie","anno","netto","risparmi"],bProgetto:["fondo","azioni","previste","movimenti"]};
 function resetLayout(){ delete S.settings.layout; saveSettings(); Object.entries(DEFAULT_ORDER).forEach(([id,ord])=>{ const c=$("#"+id); ord.forEach(b=>{ const el=[...c.children].find(x=>x.dataset.b===b); if(el) c.appendChild(el); }); }); toast("Disposizione ripristinata"); }
 
+/* ---------- Versione e aggiornamenti ---------- */
+window.onUpdateAvailable = v => { const b=$("#verBtn"); b.classList.add("upd"); b.title="Nuova versione "+v+" disponibile"; };
+$("#verBtn").onclick = () => {
+  if (window.AndroidApp) { AndroidApp.checkUpdate(true); return; }
+  toast("Cerco aggiornamenti…");
+  (navigator.serviceWorker?.getRegistration?.() || Promise.resolve(null)).then(r=>r&&r.update()).finally(()=>setTimeout(()=>location.reload(),600));
+};
+
 /* ---------- Avvio ---------- */
 (async function start(){
   history.replaceState({v:"conticini"},"");
@@ -1550,7 +1561,7 @@ function resetLayout(){ delete S.settings.layout; saveSettings(); Object.entries
   Object.entries(SORT_KEYS).forEach(([id,key])=>applyOrder($("#"+id),key));
   goView("conticini",{init:true});
 })();
-if ("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+if (!window.AndroidApp && "serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
 </body>

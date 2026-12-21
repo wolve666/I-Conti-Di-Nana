@@ -1,6 +1,6 @@
 # I conti di Nana
 
-![Versione](https://img.shields.io/badge/versione-2.1-E3B505) ![Tipo](https://img.shields.io/badge/tipo-PWA-2C2C2A) ![Piattaforma](https://img.shields.io/badge/Android-Chrome-3F8F6E) ![Dati](https://img.shields.io/badge/dati-solo%20sul%20telefono-7C7B76)
+![Versione](https://img.shields.io/badge/versione-2.2.0-E3B505) ![Tipo](https://img.shields.io/badge/tipo-PWA-2C2C2A) ![Piattaforma](https://img.shields.io/badge/Android-Chrome-3F8F6E) ![Dati](https://img.shields.io/badge/dati-solo%20sul%20telefono-7C7B76)
 
 App per la gestione dei conti di casa, nata per sostituire un foglio Excel: spese ed entrate del mese, ripartizione del conto corrente, progetti con fondi propri e risparmi. Funziona come un'app installata sul telefono, anche senza connessione.
 
@@ -140,6 +140,7 @@ Pianificazione di spese e obiettivi, con conteggi **separati** dai conti del mes
 
 | Versione | Novità |
 |---|---|
+| **2.2.0** | Prima versione APK Android con aggiornamenti dentro l'app, versione cliccabile per verificare gli aggiornamenti |
 | **2.1** | Correzione dei glitch grafici di barra e tocchi, animazioni delle icone delle schede, riquadri spostabili con pressione lunga |
 | **2.0** | Scheda Conticini, progetti con fondi separati dai conti del mese e collegati ai Conticini, swipe tra le schede, tasto indietro, pulsante di installazione |
 | **1.5** | Pagina Progetti con spese previste |
