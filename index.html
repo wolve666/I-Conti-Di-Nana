@@ -474,7 +474,7 @@ nav.tabs button.main.on .circ{animation:circPop .5s cubic-bezier(.3,1.7,.5,1)}
 </g><g class="sk-s"><use href="#hibS" x="30" y="50" width="120" height="120" transform="rotate(-15 90 110)" style="color:#F1F0EC"/></g></svg>
 <svg class="flora ml" viewBox="0 0 100 100" aria-hidden="true"><use href="#hib" x="5" y="5" width="90" height="90"/></svg>
 <div class="wrap">
-  <div class="brandrow"><div class="brand">I conti di Nana</div><button class="ver" id="verBtn" title="Verifica aggiornamenti">v2.2.2</button><span class="status" id="status">Caricamento…</span><button class="installbtn hidden" id="installBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installa</button><button class="gearbtn" id="gearBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+  <div class="brandrow"><div class="brand">I conti di Nana</div><button class="ver" id="verBtn" title="Verifica aggiornamenti">v2.2.3</button><span class="status" id="status">Caricamento…</span><button class="installbtn hidden" id="installBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Installa</button><button class="gearbtn" id="gearBtn" aria-label="Impostazioni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
   <header class="top">
     <div class="monthnav">
       <button class="iconbtn" id="prevM" aria-label="Mese precedente">‹</button>
@@ -745,10 +745,16 @@ const Store = {
     try{
       for (let i=0;i<localStorage.length;i++){
         const k = localStorage.key(i);
-        if (k==="cdc:settings") out.settings = JSON.parse(localStorage.getItem(k));
-        else if (k && k.startsWith("cdc:m-")) out.months[k.slice(6)] = JSON.parse(localStorage.getItem(k));
+        if (k!=="cdc:settings" && !(k && k.startsWith("cdc:m-"))) continue;
+        // un mese rovinato non deve nascondere gli altri: lo salto e ne tengo una copia
+        try{
+          const v = JSON.parse(localStorage.getItem(k));
+          if (k==="cdc:settings") out.settings = v; else out.months[k.slice(6)] = v;
+        }catch(err){ (out.rotti = out.rotti||[]).push(k); }
       }
-    }catch(e){}
+      (out.rotti||[]).forEach(k=> localStorage.setItem("cdc-rotto:"+k.slice(4), localStorage.getItem(k)));
+      if (out.rotti) setTimeout(()=>toast("Un dato salvato era rovinato: gli altri mesi sono a posto"), 1500);
+    }catch(e){ console.warn("Lettura archivio", e); }
     return out;
   },
   withTimeout(p){ return Promise.race([p, new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),10000))]); },
